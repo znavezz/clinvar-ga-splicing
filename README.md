@@ -196,8 +196,7 @@ flowchart LR
 **DB3 = the SpliceAI sites past the delta cutoff**, and "distance to the nearest DB3 site" is what
 the `dist_spliceai_*` columns would hold. It is off by default (see the scope note above); the
 SpliceAI values the analysis actually reads come from the per-variant delta lookup, which runs
-regardless. (An earlier ESE-motif approach - RESCUE-ESE / ESEfinder - was considered but dropped;
-SpliceAI is used instead.)
+regardless.
 
 The expensive, strand-independent DB2/DB3 are reused when already present, so re-running after
 changing a parameter does not regenerate the 27 GB DB3; pass `REBUILD=1` to force it.

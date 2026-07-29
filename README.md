@@ -40,8 +40,7 @@ which pins every input.
 
 **Without git.** Download
 <https://github.com/znavezz/clinvar-ga-splicing/archive/refs/heads/main.zip> and unzip it; the repo carries
-no git-dependent build steps. That ZIP always tracks the latest commit on `main`, so to name an
-exact version, use a tagged release rather than the `main` archive.
+no git-dependent build steps.
 
 The repository holds code, configuration and the paper's deliverables only - the raw data (~28 GB)
 is fetched by `make download`, not stored in git.

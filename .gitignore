@@ -1,0 +1,34 @@
+# Raw downloaded data — regenerable via scripts/download_data.sh and md5-verified,
+# so we track the *recipe* (script + manifest), not the multi-hundred-MB blobs.
+data/raw/*
+!data/raw/.gitkeep
+
+# Processed / derived outputs (regenerable) — incl. comparison builds (processed_fix, results_fix, ...)
+data/processed*/
+results_*/
+
+# EXCEPTION: the paper's deliverables are tracked. They are what a reader and the journal actually
+# receive, and a submission must not depend on a ~40-minute rebuild (or on the 27 GB SpliceAI VCF
+# still being downloadable) to reproduce them. Small and text/PDF, so they diff and archive cleanly.
+# Everything else the build drops into results/ stays ignored.
+results/*
+!results/results_summary.csv
+# internal provenance for the Methods funnel counts - tracked so a changed count shows up
+# as a diff, but never cited in the manuscript and not a supplementary file
+!results/methods_counts.tsv
+!results/figures/
+results/figures/*
+!results/figures/*.pdf
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS / editor cruft
+.DS_Store
+*.swp
+

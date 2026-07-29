@@ -1,0 +1,21 @@
+metric	value	source
+total_pl_snvs	189109	ga_distances.tsv row count
+excluded_strand_ambiguous	20	ga_distances.tsv is_ga='NA'
+strand_unresolved	54	clinvar_variants.bed col 6 == '.'
+junctions	365637	splice_sites.mane_select.bed line count
+cohort	188621	region exonic+intronic, post load_ga_table
+unscored_cohort	985	spliceai_own_maxdelta is NA, in cohort
+unscored_cohort_exonic	726	as above, region=exonic
+unscored_cohort_intronic	259	as above, region=intronic
+chrm_dropped	118	clinvar_variants.py stderr (make_all.log)
+strand_mane	187908	clinvar_variants.py stderr (make_all.log)
+strand_clinvar_antisense	698	clinvar_variants.py stderr (make_all.log)
+strand_clinvar_nonmane	449	clinvar_variants.py stderr (make_all.log)
+strand_ambiguous_antisense	28	clinvar_variants.py stderr (make_all.log)
+strand_ambiguous_nonmane	26	clinvar_variants.py stderr (make_all.log)
+gene_mane	188419	clinvar_variants.py stderr (make_all.log)
+gene_clinvar	653	clinvar_variants.py stderr (make_all.log)
+gene_unresolved	37	clinvar_variants.py stderr (make_all.log)
+multigene_positions	908	compute_distances.py stderr (make_all.log)
+multigene_matched	863	compute_distances.py stderr (make_all.log)
+multigene_unscored	45	compute_distances.py stderr (make_all.log)

@@ -1,0 +1,26 @@
+# Pinned environment for portability/reproducibility.
+# NOTE: the pipeline already runs on the system tools (python3 + pandas + bedtools/tabix/
+# bgzip/samtools). This env is only needed to reproduce it on another machine.
+#   conda env create -f environment.yml && conda activate splicing
+name: splicing
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12         # coherent with the 2024-era pandas/numpy/matplotlib conda builds (the scripts are
+                        # plain stdlib + pandas, version-agnostic; system dev used a pip pandas on py3.9)
+  - pandas=2.3.3
+  - numpy=2.0.2
+  - matplotlib-base=3.9.4   # -base = the Agg backend only, no Qt/pyside6 GUI stack (scripts use Agg)
+  # bedtools: the analysis was DEVELOPED on system bedtools 2.28.0, but 2.28 (2019) can't co-solve with
+  # samtools 1.19 in one conda env (incompatible libzlib/curl era). We use a modern coherent bedtools for
+  # the portable env; the ops we call (merge / intersect -c/-v / closest -D ref -t first) are output-stable
+  # across these versions, and the code already avoids the one 2.28-specific bug (`window -v`), so newer
+  # bedtools is a safe superset. The canonical from-scratch build uses this pinned toolchain.
+  - bedtools=2.31.1
+  - samtools=1.19
+  - htslib=1.19             # tabix / bgzip (matches samtools 1.19; query results are version-independent)
+  # self-contained runner (present on most Unix systems; here so the Docker image / a fresh conda env can
+  # run `make download` / `make all` with nothing else installed):
+  - make
+  - curl

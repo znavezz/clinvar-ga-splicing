@@ -1,0 +1,16 @@
+# Keep the image small + the data reproducible-by-download: never copy data or outputs into the image
+# (they are mounted from the host at run time). Mirrors .gitignore.
+data/raw/
+data/processed*/
+results*/
+.git/
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.ipynb_checkpoints/
+.DS_Store
+*.swp
+# stray local index that shouldn't ship
+*.tbi

@@ -1,0 +1,22 @@
+section,metric,n,out_of,percent,range
+cohort,P/LP SNVs analysed (exonic + intronic within MANE),188621,,,
+cohort,G>A variants analysed (Figure 1C and 1D),40552,,,
+cohort,G>A variants classified (Figure 1B),40437,,,
+cohort,excluded: intergenic / outside MANE,468,,,
+cohort,excluded from Figure 1B: exonic G>A with no SpliceAI score,115,,,
+cohort,variants with no SpliceAI score - any substitution,985,,,
+distance,G>A within 0 nt of a junction,1513,40552,3.7%,
+distance,G>A within 1 nt of a junction,15833,40552,39.0%,
+distance,G>A within 30 nt of a junction,25672,40552,63.3%,
+distance,G>A within 50 nt of a junction,30771,40552,75.9%,
+distance,G>A within 100 nt of a junction,36242,40552,89.4%,
+distance,G>A within 500 nt of a junction,39188,40552,96.6%,
+splice classes,Donor site,9491,40437,23.5%,
+splice classes,Acceptor site,5239,40437,13.0%,
+splice classes,Intronic (splice region),160,40437,0.4%,
+splice classes,Deep intronic,170,40437,0.4%,
+splice classes,Exonic (splicing suspected),524,40437,1.3%,1.3%-1.6%
+splice classes,Exonic,24853,40437,61.5%,
+splice classes,TOTAL splice-associated (every class except Exonic),15584,40437,38.5%,38.5%-38.7%
+deep intronic,deep intronic - more than 30 nt into an intron - any substitution,947,188621,0.50%,
+deep intronic,of those - G>A,170,947,18.0%,

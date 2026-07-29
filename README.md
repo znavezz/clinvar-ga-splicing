@@ -168,13 +168,29 @@ make all ANCHOR=intron_first TRANSCRIPT_SETS=comprehensive
 
 ## Pipeline
 
-```
-                ┌─ GENCODE GTF ─► extract_splice_sites.py ─► DB2 splice sites (occurs-at)
-download_data ──┼─ ClinVar VCF ─► clinvar_variants.py ─────► DB1 variants (G>A flagged)
-   (pinned +    └─ SpliceAI VCF ─┬ spliceai_sites.py ──────► DB3 affect-splicing positions [off]
-    checksummed)                 │                                   │
-                                 └─ per-variant delta lookup ────────┤
-        DB1 + DB2 (+ DB3) ─► compute_distances.py (bedtools) ─► data/processed/ga_distances.tsv
+```mermaid
+flowchart LR
+    DL["download_data.sh<br/>pinned + checksummed"]
+
+    DL --> GTF["GENCODE GTF"]
+    DL --> CVCF["ClinVar VCF"]
+    DL --> SVCF["SpliceAI VCF"]
+
+    GTF --> ESS["extract_splice_sites.py"]
+    ESS --> DB2[("DB2<br/>splice junctions<br/>where splicing occurs")]
+
+    CVCF --> CVP["clinvar_variants.py"]
+    CVP --> DB1[("DB1<br/>variants<br/>sense-strand G&gt;A flagged")]
+
+    SVCF --> SAS["spliceai_sites.py"]
+    SAS --> DB3[("DB3<br/>affect-splicing positions<br/>off by default")]
+    SVCF --> DELTA["per-variant delta lookup"]
+
+    DB1 --> CD["compute_distances.py<br/>bedtools closest -D ref"]
+    DB2 --> CD
+    DB3 -.-> CD
+    DELTA --> CD
+    CD --> OUT["data/processed/ga_distances.tsv"]
 ```
 
 **DB3 = the SpliceAI sites past the delta cutoff**, and "distance to the nearest DB3 site" is what

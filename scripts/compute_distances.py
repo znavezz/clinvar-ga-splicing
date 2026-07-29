@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-compute_distances.py — final table: per G>A variant, distance to nearest splice site (DB#2),
+compute_distances.py - final table: per G>A variant, distance to nearest splice site (DB#2),
 nearest non-junction SpliceAI position (DB#3, per cutoff); plus each variant's OWN SpliceAI
 profile: 4 delta scores (spliceai_ds_ag/al/dg/dl), 4 delta positions (spliceai_dp_ag/al/dg/dl,
 offset in nt from the variant), and spliceai_own_maxdelta. See docs/columns.md.
 
 Junction-exclusion refinement: a DB#3 site is a SpliceAI position with delta >= cutoff AND farther
-than +/- --junction-exclude nt from a canonical (MANE) splice junction — a non-junction splice-affecting
+than +/- --junction-exclude nt from a canonical (MANE) splice junction - a non-junction splice-affecting
 position, not the splice signal itself. The near-junction positions are removed once (cutoff-independent)
 before the grid.
 
@@ -133,7 +133,7 @@ def _tabix_chunks(regions_bed, vcf, td, jobs):
 def spliceai_own_full(variants, vcf, keys, td, ga_only=False, jobs=4, gene_by_key=None):
     """Per-variant OWN SpliceAI profile via `tabix -R` (parallel) over the variant regions.
 
-    ga_only=True restricts the tabix to sense-strand G>A rows (is_ga column == 1) — the analysis
+    ga_only=True restricts the tabix to sense-strand G>A rows (is_ga column == 1) - the analysis
     only uses those, and it's ~4.6x less work; other variants then get an all-'NA' profile.
 
     For each variant, find the SpliceAI record at its exact position whose ALT matches the
@@ -148,20 +148,20 @@ def spliceai_own_full(variants, vcf, keys, td, ga_only=False, jobs=4, gene_by_ke
     annotated with the variant's OWN gene (`gene_by_key` = the `mane_gene` column, i.e. the gene the
     strand cascade resolved from MANE coordinates -- the same decision that gives is_ga, and NOT
     ClinVar GENEINFO, which is rejected for strand for this exact reason), because the question is
-    whether the variant disrupts splicing of the gene it is pathogenic in — not of an antisense
+    whether the variant disrupts splicing of the gene it is pathogenic in - not of an antisense
     neighbour that happens to share the coordinate.  Selecting the largest delta instead can import
     an effect from the wrong transcript (verified: chr17:28402322 is SARM1, but SLC46A1 scores 0.98
     there while SARM1 scores 0.00).
 
     When a multi-gene position names none of the entries after the variant's gene, the variant is
-    left UNSCORED ('NA') rather than borrowing another gene's value — the project rule that an
+    left UNSCORED ('NA') rather than borrowing another gene's value - the project rule that an
     undetermined value is omitted, never imputed (cf. `drop_unclassifiable`).  A position carrying a
     SINGLE entry has no ambiguity to resolve and is used as-is, so gene-symbol synonyms between
     ClinVar and SpliceAI cannot silently unscore variants.
 
     Returns dict: key(chrom,start0,ref,alt) -> {field -> str}; all fields 'NA' when the
     variant is absent from the (MANE-only, SNV-only) B VCF.
-    This ONLY fills the own-effect columns — distances (DB2/DB3) are untouched."""
+    This ONLY fills the own-effect columns - distances (DB2/DB3) are untouched."""
     from genome_utils import to_chr
     prof = {}
     if not vcf or not os.path.exists(vcf):
@@ -176,7 +176,7 @@ def spliceai_own_full(variants, vcf, keys, td, ga_only=False, jobs=4, gene_by_ke
             chrom = f[0][3:] if f[0].startswith("chr") else f[0]
             chrom = "MT" if chrom == "M" else chrom
             w.write(f"{chrom}\t{f[1]}\t{f[2]}\n")
-    # collect EVERY entry per (chrom,pos,alt) as (gene, maxdelta, fields) — the gene is needed to
+    # collect EVERY entry per (chrom,pos,alt) as (gene, maxdelta, fields) - the gene is needed to
     # resolve overlapping loci below, so we can no longer collapse to the strongest on the way in.
     idx = {}
     for op in _tabix_chunks(reg, vcf, td, jobs):
@@ -320,7 +320,7 @@ def _run(a, td):
         d = closest(a.variants, filtered)
         cols[f"dist_spliceai_{cut}"] = {k: v[0] for k, v in d.items()}
 
-    # region (exonic/intronic/intergenic) — one-time; makes exonic-only vs all-variants a pure filter
+    # region (exonic/intronic/intergenic) - one-time; makes exonic-only vs all-variants a pure filter
     if a.gtf:
         cols["region"] = region_col(a.variants, a.gtf,
                                     f"{a.procdir}/mane_exons.bed", f"{a.procdir}/mane_genes.bed")
@@ -353,7 +353,7 @@ def _run(a, td):
 def self_test():
     """End-to-end check of spliceai_own_full: build a tiny bgzipped+tabixed SpliceAI VCF and a
     variants BED, run the REAL function (tabix + parse), and assert the DS_*/DP_* it extracts
-    match the records — covering alt-matching, gene-matched selection at multi-gene positions (from the
+    match the records - covering alt-matching, gene-matched selection at multi-gene positions (from the
     `mane_gene` column, never GENEINFO), unscored-when-unresolved, DP positions, and NA-if-absent."""
     ok = True
     def ck(c, m):

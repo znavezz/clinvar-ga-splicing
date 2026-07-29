@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""methods_counts.py — the funnel counts the Methods quotes that results_summary.csv does not carry.
+"""methods_counts.py - the funnel counts the Methods quotes that results_summary.csv does not carry.
 
 `results_summary.csv` backs the RESULTS. The Methods additionally quotes cohort-funnel numbers -- how many
 P/LP SNVs there were, how many junctions, how the strand and gene cascades resolved -- and several of those

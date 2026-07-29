@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-clinvar_variants.py — DB#1: ClinVar VCF -> variants BED (all substitutions kept, G>A flagged).
+clinvar_variants.py - DB#1: ClinVar VCF -> variants BED (all substitutions kept, G>A flagged).
 
 Keeps ALL SNV substitution types (the G>A filter is a downstream column, not a hard filter,
 so other substitutions remain in the table). Filters by clinical significance.
@@ -21,7 +21,7 @@ from genome_utils import to_chr   # shared chrom normalization (single source ac
 
 
 # Canonical nuclear human chromosomes (GENCODE 'chr' naming). chrM is handled separately (mito, dropped);
-# ANY other contig (alt/unplaced/patch scaffolds — chrNT_*, chrNW_*, *_random, *_alt, HLA-*) is out of the
+# ANY other contig (alt/unplaced/patch scaffolds - chrNT_*, chrNW_*, *_random, *_alt, HLA-*) is out of the
 # nuclear/MANE scope and is dropped with a loud report (see the canonical-chromosome guard in the parsers).
 CANONICAL = {f"chr{i}" for i in range(1, 23)} | {"chrX", "chrY"}
 
@@ -120,15 +120,15 @@ def sense_ga(ref, alt, gstrand):
 
 
 # ---------------------------------------------------------------------------
-# Strand method 2: MANE-transcript membership — the method used for the published analysis.
+# Strand method 2: MANE-transcript membership - the method used for the published analysis.
 # Strict cascade  MANE -> ClinVar -> ambiguous:
-#   1. MANE     — the variant sits in exactly one MANE Select transcript -> that transcript's strand
+#   1. MANE     - the variant sits in exactly one MANE Select transcript -> that transcript's strand
 #                 (coordinate-based, unambiguous; fixes the overlapping-gene is_ga bug at the root).
-#   2. ClinVar  — otherwise (antisense overlap of two MANE transcripts, OR outside MANE): ClinVar's
+#   2. ClinVar  - otherwise (antisense overlap of two MANE transcripts, OR outside MANE): ClinVar's
 #                 curated gene from variant_summary (HGNC -> GeneSymbol) -> its GENCODE strand. At an
 #                 antisense overlap the pick must be one of the two candidate strands. (GENEINFO is
-#                 deliberately NOT used — see clinvar_strand.)
-#   3. ambiguous— neither concludes -> strand '.', is_ga=0 (we do NOT claim a G>A we can't verify, to
+#                 deliberately NOT used - see clinvar_strand.)
+#   3. ambiguous- neither concludes -> strand '.', is_ga=0 (we do NOT claim a G>A we can't verify, to
 #                 minimize false positives), and a LOUD alert so unresolved strands are never silent.
 # ---------------------------------------------------------------------------
 def _merge(intervals):
@@ -263,7 +263,7 @@ def clinvar_strand(vid, cand, varsum, name_strand, hgnc_strand):
     its strand (HGNC preferred over GeneSymbol per gene), constrain to `cand` (the MANE candidate strands,
     {'+','-'} at an antisense overlap; None = outside MANE, no constraint), and return the strand only if
     exactly ONE survives. Conflicting genes (both strands) or none -> '.' (ambiguous), never a first-row
-    guess. (GENEINFO from the VCF is intentionally NOT used — the unreliable first-symbol-at-a-locus field.)"""
+    guess. (GENEINFO from the VCF is intentionally NOT used - the unreliable first-symbol-at-a-locus field.)"""
     strands = set()
     for sym, hgnc in varsum.get(vid, []):
         for key, m in ((hgnc, hgnc_strand), (sym, name_strand)):
@@ -277,7 +277,7 @@ def clinvar_strand(vid, cand, varsum, name_strand, hgnc_strand):
 
 
 def clinvar_gene(vid, cand, varsum):
-    """ClinVar's curated GENE for a variant, from variant_summary ONLY — the 'ClinVar' step of the gene
+    """ClinVar's curated GENE for a variant, from variant_summary ONLY - the 'ClinVar' step of the gene
     cascade MANE -> ClinVar -> unresolved, mirroring clinvar_strand exactly.
 
     `cand` = the MANE gene names in play at the position. ClinVar may only pick from among them, so a
@@ -311,7 +311,7 @@ def iter_variants(lines, significance, ga_strand, gene_strand=None, dropped=None
 
 
 def parse_snv_records(lines, significance, dropped=None):
-    """Yield kept P/LP SNV records as dicts — the shared parse for the mane path. Non-canonical
+    """Yield kept P/LP SNV records as dicts - the shared parse for the mane path. Non-canonical
     chromosomes (chrM + alt/unplaced contigs) are dropped by the canonical-chromosome guard; if
     `dropped` (a Counter) is given, dropped in-scope SNVs are tallied per contig for reporting.
     dict keys: chrom, pos (1-based int), vid, ref, alt, gene, clnsig."""
@@ -340,7 +340,7 @@ def parse_snv_records(lines, significance, dropped=None):
 
 def bed_row(r, strand, isga, mane_gene=""):
     """Col 11 `gene` is ClinVar GENEINFO, kept for provenance only. Col 13 `mane_gene` is the gene the
-    strand cascade actually resolved (empty when it could not) — that is the one downstream code may
+    strand cascade actually resolved (empty when it could not) - that is the one downstream code may
     trust, because GENEINFO's first-symbol-at-a-locus is the field this cascade exists to avoid."""
     return [r["chrom"], str(r["pos"] - 1), str(r["pos"]), r["vid"], "0", strand,
             r["ref"], r["alt"], f'{r["ref"]}>{r["alt"]}', str(isga), r["gene"], r["clnsig"], mane_gene]
@@ -446,13 +446,13 @@ def run_mane(args):
             else:
                 isga = 0
             # The variant's GENE, by the SAME cascade as its strand: MANE -> ClinVar -> unresolved.
-            #   1. MANE     — exactly one MANE Select gene covers the position on the resolved strand.
+            #   1. MANE     - exactly one MANE Select gene covers the position on the resolved strand.
             #                 It wins outright, so a ClinVar symbol naming an overlapping neighbour can
             #                 never override it (MANE says TOE1 at chr1:45340218; TOE1 stands).
-            #   2. ClinVar  — MANE has no answer (outside MANE) or more than one (nested same-strand
+            #   2. ClinVar  - MANE has no answer (outside MANE) or more than one (nested same-strand
             #                 genes): curated variant_summary gene, constrained to the MANE candidates
             #                 when there are any. Exactly how ClinVar breaks the antisense strand tie.
-            #   3. unresolved — neither concludes -> empty, and the SpliceAI lookup declines to score
+            #   3. unresolved - neither concludes -> empty, and the SpliceAI lookup declines to score
             #                 rather than borrowing another gene's value (cf. is_ga='NA').
             # An unresolved strand leaves both strands' genes in play, since neither is ruled out.
             if strand in ("+", "-"):
@@ -484,7 +484,7 @@ def run_mane(args):
     # variant_summary can't say which gene -> CURATE on new data if you need these variants in scope.
     if n_ambig:
         bar = "!" * 90
-        shown = ", ".join(ambiguous[:50]) + (" …" if len(ambiguous) > 50 else "")
+        shown = ", ".join(ambiguous[:50]) + (" ..." if len(ambiguous) > 50 else "")
         sys.stderr.write(
             f"\n{bar}\n"
             f"!!  STRAND AMBIGUOUS for {n_ambig} variant(s): MANE could not give one strand AND ClinVar\n"
@@ -531,7 +531,7 @@ def self_test():
     ck(r2[3][9] == "0", "sense: + gene genomic C>T -> NOT G>A")
     ck(r2[1][5] == "-", "gene strand recorded in BED col 6")
 
-    # ---- strand-method 2: MANE membership (§9) ----
+    # ---- strand-method 2: MANE membership ----
     ck(_merge([(0, 10), (10, 20), (30, 40)]) == ([0, 30], [20, 40]), "_merge: touching intervals merge, gaps kept")
     mane = {"chr1": {"+": _merge([(100, 200), (500, 600)]),   # 500-600 = a coding-coding antisense overlap
                      "-": _merge([(300, 400), (500, 600)])}}
@@ -541,7 +541,7 @@ def self_test():
     ck(mane_strand_at(mane, "chr1", 50) == set(), "mane: outside any span -> set() (non-MANE)")
     ck(mane_strand_at(mane, "chrX", 150) == set(), "mane: unknown chrom -> set()")
     ck(mane_strand_at(mane, "chr1", 200) == set(), "mane: half-open end is exclusive")
-    # GTF readers (build_gene_strand + build_mane_refs share _iter_gtf) — parse a tiny GENCODE-shaped GTF
+    # GTF readers (build_gene_strand + build_mane_refs share _iter_gtf) - parse a tiny GENCODE-shaped GTF
     import tempfile
     gtf_txt = "".join([
         "#comment header\n",
@@ -681,7 +681,7 @@ def main():
                         "MANE Select transcript, ClinVar tiebreak for antisense overlaps")
     p.add_argument("--gene-strand-gtf", help="GENCODE GTF for gene->strand / MANE spans (transcript mode)")
     p.add_argument("--variant-summary", default="",
-                   help="ClinVar variant_summary(.txt.gz) — the antisense-overlap tiebreaker for mane_membership")
+                   help="ClinVar variant_summary(.txt.gz) - the antisense-overlap tiebreaker for mane_membership")
     p.add_argument("--out", default="-")
     p.add_argument("--self-test", action="store_true")
     a = p.parse_args()

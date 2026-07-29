@@ -1,9 +1,9 @@
-# Raw downloaded data — regenerable via scripts/download_data.sh and md5-verified,
+# Raw downloaded data - regenerable via scripts/download_data.sh and md5-verified,
 # so we track the *recipe* (script + manifest), not the multi-hundred-MB blobs.
 data/raw/*
 !data/raw/.gitkeep
 
-# Processed / derived outputs (regenerable) — incl. comparison builds (processed_fix, results_fix, ...)
+# Processed / derived outputs (regenerable) - incl. comparison builds (processed_fix, results_fix, ...)
 data/processed*/
 results_*/
 

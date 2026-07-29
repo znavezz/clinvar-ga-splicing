@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-results_summary.py — the reproducible source for every number cited in the Results text, whether or not it
+results_summary.py - the reproducible source for every number cited in the Results text, whether or not it
 backs a figure. Reads ga_distances.tsv and writes results/results_summary.csv (section, metric, group,
 value) plus a readable stdout summary. Numbers-without-a-figure (e.g. the deep-intronic G>A fraction) live
 here so the manuscript never hand-types a value that could drift on a rebuild.
@@ -16,13 +16,13 @@ from _config import (CFG, load_ga_table, region_filter, classify_splice, drop_un
 
 
 def compute(df, cut):
-    """Rows of (section, metric, n, percent, percent_of, lower, upper) — one row per reported number.
+    """Rows of (section, metric, n, percent, percent_of, lower, upper) - one row per reported number.
 
     `n` and `percent` sit side by side, and `percent_of` names the denominator, so no row depends on
     remembering which population it belongs to. `lower`/`upper` are filled ONLY where a value depends on a
     SpliceAI prediction and some variants are unscored: `percent` = `lower` (an unscored variant fails the
     positive claim) and `upper` assumes they all cleared the cutoff. An empty `upper` means the value is
-    exact — positions are known whether or not SpliceAI scored the variant.
+    exact - positions are known whether or not SpliceAI scored the variant.
 
     `df` is the load_ga_table() frame (is_ga numeric 0/1; strand-ambiguous G>A/C>T rows already dropped)."""
     rows = []

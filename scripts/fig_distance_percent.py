@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-fig_distance_percent.py — distance-distribution figures for G>A variants (is_ga==1), ONE FILE PER
+fig_distance_percent.py - distance-distribution figures for G>A variants (is_ga==1), ONE FILE PER
 FEATURE (so canonical splice junctions and SpliceAI affect-splicing sites are shown separately):
 
   results/figures/dist_ga_canonical.svg -> distance to nearest CANONICAL splice junction (DB2)
   results/figures/dist_ga_spliceai.svg       -> distance to nearest non-junction SpliceAI position (DB3: delta >= strong AND
-                                           more than +/-5 nt from a splice junction — the junction-exclusion refinement)
+                                           more than +/-5 nt from a splice junction - the junction-exclusion refinement)
 
 Each figure has two panels:
   (left)  per-nt % of G>A at each exact distance, 0..--zoom nt (shows the near-splice structure/spike)

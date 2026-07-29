@@ -1,4 +1,4 @@
-# Splicing G>A pipeline — one command:  make all
+# Splicing G>A pipeline - one command:  make all
 #
 # Reproducible: inputs are pinned + checksum-verified by scripts/download_data.sh and
 # recorded in data/manifest.tsv; the TOOLCHAIN is pinned by environment.yml, which this
@@ -15,7 +15,7 @@
 #   make test       # run all script self-tests (no data needed)
 #   make clean      # remove data/processed
 #
-# Open decisions are variables — override on the command line, e.g.:
+# Open decisions are variables - override on the command line, e.g.:
 #   make all ANCHOR=intron_first TRANSCRIPT_SETS=mane_select
 #   make all REBUILD=1            # force-regenerate the expensive DB2/DB3 even if already present
 
@@ -48,7 +48,7 @@ SPLICEAI_VCF     ?= data/raw/spliceai/spliceai_scores.raw.snv.ensembl_mane_v1.4.
 # One-off override still works, e.g.:  make figures SPLICEAI_DELTA_STRONG=0.8
 include config.env
 
-# Fail loud if config.env is missing/empty for any required parameter — no silent default drift
+# Fail loud if config.env is missing/empty for any required parameter - no silent default drift
 # (mirrors CFG.require() on the Python side).
 REQUIRED_CFG := ANCHOR TRANSCRIPT_SETS CLINVAR_SIG GA_STRAND STRAND_METHOD BUILD_DB3 SPLICEAI_MIN \
                 SPLICEAI_CUTOFFS SPLICEAI_DELTA_STRONG SPLICEAI_JUNCTION_EXCLUDE_NT SPLICEAI_WINDOW \
@@ -70,12 +70,12 @@ SS   := $(foreach s,$(TRANSCRIPT_SETS),$(PROC)/splice_sites.$(s).bed)
 # ---- timestamped logging built into make ---------------------------------------------------
 # `make all` / `make figures` re-exec THEMSELVES through a wall-clock timestamper + tee, so
 # every line (make recipes, script output, the DB3 tabix heartbeat) lands timestamped in
-# data/processed/make_<target>.log — no wrapper script needed:
+# data/processed/make_<target>.log - no wrapper script needed:
 #   make all            # full build: table + figures     -> data/processed/make_all.log
 #   FRESH=1 make all    # first delete DB3 + final table  (force the 27 GB tabix to rerun)
 #   make figures        # ONLY re-render the figures       -> data/processed/make_figures.log
 # TS_LOG guards the re-exec against infinite recursion; `TS_LOG=1 make all` runs raw (no wrapper).
-# Figure scope: the paper's plots are exonic+intronic (inside a MANE transcript) — so
+# Figure scope: the paper's plots are exonic+intronic (inside a MANE transcript) - so
 # that is the only scope built. Other scopes remain available on demand without touching the code, e.g.
 # `make figures REGIONS=intronic` or `make figures REGIONS='exonic_intronic all'` for a sensitivity check.
 REGIONS ?= exonic_intronic
@@ -150,7 +150,7 @@ check-tools:
 	@echo "[check-tools] python   $$($(PY) -V | awk '{print $$2}') @ $$(command -v $(PY))"
 	@$(PY) -c "import pandas, matplotlib; print('[check-tools] python libs: pandas', pandas.__version__, '/ matplotlib', matplotlib.__version__)"
 
-# ---- DB#2: splice sites (occurs-at) — one BED per transcript set (variant-independent) ----
+# ---- DB#2: splice sites (occurs-at) - one BED per transcript set (variant-independent) ----
 # Expensive + independent of strand/is_ga: reuse an existing file instead of regenerating. REBUILD=1 forces it.
 $(PROC)/splice_sites.%.bed: scripts/extract_splice_sites.py $(GENCODE_GTF)
 	@mkdir -p $(PROC)

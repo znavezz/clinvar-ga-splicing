@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# download_data.sh — reproducibly fetch the pinned reference datasets for the G>A / splicing analysis.
+# download_data.sh - reproducibly fetch the pinned reference datasets for the G>A / splicing analysis.
 #
 # Usage:
 #   bash scripts/download_data.sh                                # default: the LIGHT datasets (gencode, clinvar, variant-summary)
@@ -34,7 +34,7 @@ mkdir -p "${RAW}/gencode" "${RAW}/clinvar" "${RAW}/spliceai"
 log(){ printf '[download] %s\n' "$*" >&2; }
 die(){ printf '[download] ERROR: %s\n' "$*" >&2; exit 1; }
 
-fetch(){ # url dest  — resumable, atomic, skips if already present
+fetch(){ # url dest  - resumable, atomic, skips if already present
   local url="$1" dest="$2"
   mkdir -p "$(dirname "$dest")"
   if [[ -s "$dest" ]]; then log "present, skip: ${dest##*/}"; return 0; fi
@@ -43,20 +43,20 @@ fetch(){ # url dest  — resumable, atomic, skips if already present
   mv "${dest}.part" "$dest"
 }
 md5_of(){ md5sum "$1" | awk '{print $1}'; }
-verify_md5(){ # file expected  — ONLY used where the provider supplies a checksum
+verify_md5(){ # file expected  - ONLY used where the provider supplies a checksum
   local file="$1" exp="$2" got
   [[ -n "$exp" ]] || die "no expected md5 for ${file##*/}"
   got="$(md5_of "$file")"
   [[ "$got" == "$exp" ]] || die "md5 MISMATCH ${file##*/}: expected ${exp}, got ${got}"
   log "md5 OK (provider-verified): ${file##*/}"
 }
-pin_size(){ # file  — for inputs with NO provider checksum: pin by dated filename + log the byte size
+pin_size(){ # file  - for inputs with NO provider checksum: pin by dated filename + log the byte size
   local file="$1" b; b=$(stat -c%s "$file" 2>/dev/null || wc -c <"$file")
   log "pinned by dated filename; ${b} bytes: ${file##*/}  (no provider checksum -> record size in data/manifest.tsv)"
 }
 
 # ------------------------------------------------------------------ dataset fetchers
-dl_gencode(){          # DB#2 source — provider MD5SUMS available -> verify
+dl_gencode(){          # DB#2 source - provider MD5SUMS available -> verify
   local base="https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_${GENCODE_RELEASE}"
   local gtf="gencode.v${GENCODE_RELEASE}.annotation.gtf.gz" exp
   fetch "${base}/${gtf}"  "${RAW}/gencode/${gtf}"
@@ -64,7 +64,7 @@ dl_gencode(){          # DB#2 source — provider MD5SUMS available -> verify
   exp="$(awk -v f="${gtf}" '{n=$NF; sub(/^[.]\//,"",n); sub(/^[*]/,"",n); if(n==f) print $1}' "${RAW}/gencode/MD5SUMS" | head -1)"
   verify_md5 "${RAW}/gencode/${gtf}" "${exp}"
 }
-dl_clinvar(){          # DB#1 source — provider .md5 available -> verify
+dl_clinvar(){          # DB#1 source - provider .md5 available -> verify
   # NCBI's vcf_GRCh38/ root only ever hosts the CURRENT week's file; weekly/ is the durable archive
   # (every dated release back to 2018), so a pinned past date must be fetched from there, not the root.
   local base="https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/weekly"
@@ -75,16 +75,16 @@ dl_clinvar(){          # DB#1 source — provider .md5 available -> verify
   exp="$(grep -oE '[0-9a-f]{32}' "${RAW}/clinvar/${vcf}.md5" | head -1)"
   verify_md5 "${RAW}/clinvar/${vcf}" "${exp}"
 }
-dl_variant_summary(){  # ClinVar tab-delimited summary (HGNC_ID + NM_ transcript per VariationID) — no provider md5
+dl_variant_summary(){  # ClinVar tab-delimited summary (HGNC_ID + NM_ transcript per VariationID) - no provider md5
   local base="https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/archive"
   local f="variant_summary_${CLINVAR_SUMMARY_MONTH}.txt.gz"
   fetch "${base}/${f}" "${RAW}/clinvar/${f}"
   pin_size "${RAW}/clinvar/${f}"
 }
-dl_spliceai(){         # DB#3 source — Ensembl publishes no per-file checksum
+dl_spliceai(){         # DB#3 source - Ensembl publishes no per-file checksum
   local base="https://ftp.ensembl.org/pub/data_files/homo_sapiens/GRCh38/variation_plugins"
   local vcf="spliceai_scores.raw.snv.ensembl_mane_v1.4.grch38.vcf.gz"
-  log "SpliceAI is ~27 GB — this will take a while."
+  log "SpliceAI is ~27 GB - this will take a while."
   fetch "${base}/${vcf}"     "${RAW}/spliceai/${vcf}"
   fetch "${base}/${vcf}.tbi" "${RAW}/spliceai/${vcf}.tbi"
   pin_size "${RAW}/spliceai/${vcf}"

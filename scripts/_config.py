@@ -1,5 +1,5 @@
 """
-_config.py — load the single source of truth (../config.env) so that standalone
+_config.py - load the single source of truth (../config.env) so that standalone
 script runs use the SAME parameter values as the Makefile pipeline.
 
 Usage:
@@ -7,7 +7,7 @@ Usage:
     ap.add_argument("--spliceAI_cutoff", type=float, default=float(CFG.require("SPLICEAI_DELTA_STRONG")))
 
 Use CFG.require("KEY") for every analysis parameter: it RAISES if the key is
-missing/empty in config.env instead of silently substituting a default — so a
+missing/empty in config.env instead of silently substituting a default - so a
 typo or a dropped line fails loudly rather than quietly changing a cutoff.
 """
 import os
@@ -55,7 +55,7 @@ CFG = load()
 def load_ga_table(path):
     """Read ga_distances.tsv and OMIT strand-ambiguous G>A/C>T candidates (is_ga='NA') from every total,
     reporting the count. Those are variants whose sense-strand G>A status is undetermined (ambiguous
-    strand AND a G>A/C>T substitution — the only subs whose G>A status flips with strand); dropping them
+    strand AND a G>A/C>T substitution - the only subs whose G>A status flips with strand); dropping them
     means they never inflate a G>A or control denominator, and their exclusion is declared once here (and
     in Methods). is_ga comes back numeric (0/1); every other column stays str for per-script coercion.
     Single source so all figure/summary scripts apply the exclusion identically."""
@@ -75,8 +75,8 @@ def load_ga_table(path):
 
 # ---------------------------------------------------------------------------
 # Shared figure helpers: region scoping + the splice-class definition (single source, so the two
-# breakdown scripts can't drift). The paper's plots are exonic+intronic (inside a MANE transcript) —
-# see the Methods — so 'exonic_intronic' is the default figure scope; 'all' (incl. intergenic)
+# breakdown scripts can't drift). The paper's plots are exonic+intronic (inside a MANE transcript) -
+# see the Methods - so 'exonic_intronic' is the default figure scope; 'all' (incl. intergenic)
 # is a cross-check available on demand.
 # ---------------------------------------------------------------------------
 EXONIC_INTRONIC = ("exonic", "intronic")
@@ -117,7 +117,7 @@ CLASS_ORDER = ["Donor site", "Acceptor site", "Intronic (splice region)",
                "Deep intronic", "Exonic (splicing suspected)", "Exonic"]
 DISPLAY_ORDER = list(CLASS_ORDER)
 # Sentinel for a variant whose class CANNOT be determined: the exonic split is defined BY the SpliceAI score,
-# so an unscored exonic variant is unclassifiable. It is NOT a class — such variants are OMITTED from the
+# so an unscored exonic variant is unclassifiable. It is NOT a class - such variants are OMITTED from the
 # breakdown (same principle as the strand-ambiguous is_ga='NA' rows dropped by load_ga_table: when we cannot
 # determine a value we leave the variant out rather than impute it). Positional classes are unaffected.
 UNCLASSIFIABLE = "unclassifiable (no SpliceAI score)"
@@ -130,7 +130,7 @@ SPLICE_RELEVANT = ["Donor site", "Acceptor site", "Intronic (splice region)",
 
 def drop_unclassifiable(frame, classes):
     """Omit variants whose class could not be determined (unscored exonic; see UNCLASSIFIABLE).
-    Returns (frame_kept, classes_kept, n_omitted) with both re-indexed — the breakdown denominator is
+    Returns (frame_kept, classes_kept, n_omitted) with both re-indexed - the breakdown denominator is
     therefore the variants we could actually classify, not an imputed total."""
     frame = frame.reset_index(drop=True)
     classes = classes.reset_index(drop=True)
@@ -164,7 +164,7 @@ def bar_colors(n, cmap_name="viridis"):
 
 
 def _self_test():
-    """Unit test for classify_splice: the splice classes are POSITIONAL — site (±1..±site_nt) -> splice
+    """Unit test for classify_splice: the splice classes are POSITIONAL - site (±1..±site_nt) -> splice
     region (..±region_nt) -> deep intronic (beyond, scored or not). The SpliceAI gain is an attribute
     (splice_relevant_mask / gain_delta), never part of a class."""
     import pandas as pd
@@ -179,8 +179,8 @@ def _self_test():
         ("intronic",  10, "donor",    0.0, 0.0, 0.0, "Intronic (splice region)"),
         ("intronic",  20, "acceptor", 0.9, 0.9, 0.9, "Intronic (splice region)"),  # gain BUT 6..30 -> region wins
         ("intronic",  50, "donor",    0.9, 0.0, 0.9, "Deep intronic"),   # beyond ±30, with a gain
-        ("intronic",  50, "donor",    0.1, 0.0, 0.1, "Deep intronic"),   # beyond ±30, no gain — same class
-        ("intronic",  50, "donor",      n,   n,   n, "Deep intronic"),   # beyond ±30, UNSCORED — position is known
+        ("intronic",  50, "donor",    0.1, 0.0, 0.1, "Deep intronic"),   # beyond ±30, no gain - same class
+        ("intronic",  50, "donor",      n,   n,   n, "Deep intronic"),   # beyond ±30, UNSCORED - position is known
         ("exonic",   100, ".",        0.9, 0.0, 0.0, "Exonic (splicing suspected)"),
         ("exonic",   100, ".",        0.1, 0.0, 0.0, "Exonic"),
         ("exonic",   100, ".",          n, 0.0, 0.0, UNCLASSIFIABLE),   # exonic, UNSCORED -> cannot classify
@@ -238,7 +238,7 @@ def classify_splice(frame, cut):
                 classes.append("Acceptor site")
             elif offset <= region_nt:            # site_nt < offset <= region_nt
                 classes.append("Intronic (splice region)")
-            else:                                # beyond ±region_nt — POSITIONAL, no SpliceAI involved, so
+            else:                                # beyond ±region_nt - POSITIONAL, no SpliceAI involved, so
                 classes.append("Deep intronic")  # an unscored variant is still deep intronic (we know where
     return classes                               # it is; whether it creates a pseudoexon is a separate axis)
 

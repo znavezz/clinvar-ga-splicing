@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-extract_splice_sites.py — build the DB#2 splice-site table from a GENCODE GTF.
+extract_splice_sites.py - build the DB#2 splice-site table from a GENCODE GTF.
 
 Definition: a splice site is the base at an exon edge that borders an intron.
   * internal exon  -> 2 sites (both edges)
@@ -13,14 +13,14 @@ positions across all selected transcripts, carrying the BEST TSL per site.
 Two orthogonal knobs:
   --transcript-set  mane_select | mane_plus_clinical | comprehensive
         MANE come straight from GENCODE's own `tag "MANE_Select"` /
-        `tag "MANE_Plus_Clinical"` — no separate download; one pinned GTF -> both versions.
+        `tag "MANE_Plus_Clinical"` - no separate download; one pinned GTF -> both versions.
   --anchor          exon_terminal | intron_first
         Which base IS the site: the exon's terminal base (exon_terminal, default:
         makes an HGVS +N intronic variant come out at distance N -> matches the
         ABCA4 c.5714+5 = 5 target) OR the first intronic base (intron_first -> that variant
         would be 4). Flip is one flag; the ABCA4 case is a hard-coded self-test.
 
-Pure standard library (gzip/re/argparse) — PyRanges/pandas only enter at the later
+Pure standard library (gzip/re/argparse) - PyRanges/pandas only enter at the later
 distance step, not here. Output is a TSV with 0-based half-open coords, ready for PyRanges.
 
 Usage:

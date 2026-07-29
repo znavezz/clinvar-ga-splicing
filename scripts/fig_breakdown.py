@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-fig_breakdown.py — Figure 1B: breakdown of G>A variants into splice classes (bar chart + printout).
-  Classes are POSITIONAL off the junction — Donor/Acceptor site, Intronic (splice region), Deep intronic —
+fig_breakdown.py - Figure 1B: breakdown of G>A variants into splice classes (bar chart + printout).
+  Classes are POSITIONAL off the junction - Donor/Acceptor site, Intronic (splice region), Deep intronic -
   plus the exonic classes (an exonic variant whose own SpliceAI delta clears the cutoff is "splicing
   suspected"). Every in-scope variant lands in exactly one class, so the bars account for 100%.
 
 Reads ga_distances.tsv (needs the `region` column + spliceai_ds_ag/dg + spliceai_own_maxdelta).
 `--region {all,exonic}` restricts the variant set = the two analysis versions. All cutoffs from
 config.env (SPLICEAI_DELTA_STRONG = 0.8). +1..+5 buckets are HGVS positions, so |dist|
-is converted to the HGVS offset (anchor-aware) — those counts don't move with the DB2 anchor.
+is converted to the HGVS offset (anchor-aware) - those counts don't move with the DB2 anchor.
 """
 import argparse, os, sys
 import pandas as pd

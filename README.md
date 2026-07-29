@@ -1,14 +1,13 @@
 # Pathogenic G>A variants and splicing
 
 Takes every pathogenic and likely-pathogenic **G>A** variant in ClinVar, assigns each one to a
-**splice class**, and measures its distance to the nearest canonical splice junction — in genomic
-coordinates, not spliced mRNA. Build: **GRCh38 / hg38**. Other substitution types are retained in
-the table (G>A is a filter applied at analysis time); the deep-intronic figure is reported across
-all of them.
+**splice class**, and measures its distance to the nearest canonical splice junction.
+Build: **GRCh38 / hg38**. Other substitution types are retained in the output table - G>A is a
+filter applied at analysis time, not at build time.
 
 > **Scope note.** An earlier design also measured distance to the nearest *SpliceAI
 > affect-splicing position* (DB#3). No reported result uses it, so it is **off by default**
-> (`BUILD_DB3=0`) and the `dist_spliceai_*` columns come out `NA`. The logic is intact — set
+> (`BUILD_DB3=0`) and the `dist_spliceai_*` columns come out `NA`. The logic is intact - set
 > `BUILD_DB3=1` to restore it. The SpliceAI numbers in the paper come from each variant's own
 > delta, read straight from the VCF, which that flag does not affect.
 
@@ -17,10 +16,10 @@ the toolchain is pinned, every analysis decision is a config variable, and the w
 as **one command** (`make reproduce`).
 
 - [Get the code](#get-the-code)
-- [Quick start — one command](#quick-start--one-command)
+- [Quick start - one command](#quick-start--one-command)
 - [What the build produces](#what-the-build-produces)
 - [Requirements](#requirements)
-- [Configuration — open decisions are parameters](#configuration--open-decisions-are-parameters)
+- [Configuration - open decisions are parameters](#configuration--open-decisions-are-parameters)
 - [Make targets](#make-targets)
 - [Pipeline](#pipeline)
 - [Datasets](#datasets)
@@ -36,23 +35,18 @@ git clone https://github.com/znavezz/clinvar-ga-splicing.git    # HTTPS
 cd Splicing
 ```
 
-To reproduce a specific state rather than the tip of `main`, clone and check out the commit you
-want — the pipeline is fully determined by the checkout plus [`data/manifest.tsv`](data/manifest.tsv):
-
-```bash
-git clone https://github.com/znavezz/clinvar-ga-splicing.git && cd Splicing
-git checkout <commit-sha>
-```
+The pipeline is fully determined by the checkout plus [`data/manifest.tsv`](data/manifest.tsv),
+which pins every input.
 
 **Without git.** Download
 <https://github.com/znavezz/clinvar-ga-splicing/archive/refs/heads/main.zip> and unzip it; the repo carries no
 git-dependent build steps. Note that the ZIP records no commit SHA, so prefer `git clone` if you
 need to state exactly which version produced a result.
 
-The repository holds code, configuration and the paper's deliverables only — the raw data (~28 GB)
+The repository holds code, configuration and the paper's deliverables only - the raw data (~28 GB)
 is fetched by `make download`, not stored in git.
 
-## Quick start — one command
+## Quick start - one command
 
 ```bash
 conda env create -f environment.yml    # once: the pinned toolchain (creates the env 'splicing')
@@ -64,14 +58,14 @@ make reproduce                         # everything else
 summary) → `test` (self-tests). It is safe to re-run: the expensive, strand-independent steps are
 reused rather than rebuilt.
 
-**Toolchain — pick one.** `make` puts the pinned conda environment first on `PATH`, so a build
+**Toolchain - pick one.** `make` puts the pinned conda environment first on `PATH`, so a build
 cannot silently pick up whatever bedtools/HTSlib the machine happens to have. `make check-tools`
 prints which toolchain resolved and from where.
 
 | Option | Use when | Setup |
 |---|---|---|
 | **Pinned conda env** (default) | Linux/macOS with conda available | `conda env create -f environment.yml` |
-| **Docker** | macOS/Windows, or no conda — `bedtools`/`tabix`/`samtools` are awkward to install natively | `docker build -t splicing .` |
+| **Docker** | macOS/Windows, or no conda - `bedtools`/`tabix`/`samtools` are awkward to install natively | `docker build -t splicing .` |
 | **Host tools** | you already have `python3`+`pandas`+`matplotlib` and `bedtools`/`tabix`/`bgzip`/`samtools`/`make`/`curl`, and deliberately want them | `make reproduce USE_CONDA=0` |
 
 The pinned env was verified to reproduce `ga_distances.tsv` and `results_summary.csv`
@@ -101,9 +95,9 @@ make test          # script self-tests (no data needed)
 
 | Path | What it is |
 |---|---|
-| `data/processed/ga_distances.tsv` | the analysis table — one row per ClinVar SNV, with distance to the nearest splice site (per transcript set) and the variant's own SpliceAI scores (`spliceai_ds_*`, `spliceai_own_maxdelta`). Filter to `is_ga==1` at analysis. The `dist_spliceai_*` columns are `NA` unless `BUILD_DB3=1`. Columns: [docs/columns.md](docs/columns.md) |
-| `results/figures/ga_splice_breakdown.pdf` | Figure 1B — splice-class breakdown |
-| `results/figures/dist_ga_canonical.pdf` | Figure 1C/D — distance distribution |
+| `data/processed/ga_distances.tsv` | the analysis table - one row per ClinVar SNV, with distance to the nearest splice site (per transcript set) and the variant's own SpliceAI scores (`spliceai_ds_*`, `spliceai_own_maxdelta`). Filter to `is_ga==1` at analysis. The `dist_spliceai_*` columns are `NA` unless `BUILD_DB3=1`. Columns: [docs/columns.md](docs/columns.md) |
+| `results/figures/ga_splice_breakdown.pdf` | Figure 1B - splice-class breakdown |
+| `results/figures/dist_ga_canonical.pdf` | Figure 1C/D - distance distribution |
 | `results/results_summary.csv` | every number quoted in the Results, with its definition in [docs/results_summary_dictionary.md](docs/results_summary_dictionary.md) |
 | `results/methods_counts.tsv` | internal provenance for the Methods funnel counts, so a changed count shows up as a diff |
 | `data/processed/make_all.log` | timestamped log of the whole build |
@@ -113,11 +107,11 @@ ignored.
 
 ## Requirements
 
-- **Disk: ~30 GB.** Almost all of it the SpliceAI VCF (~27 GB); GENCODE 119 MB, ClinVar VCF 184 MB,
+- **Disk: ~30 GB.** Almost all of it the SpliceAI VCF (~27 GB); GENCODE 119 MB, ClinVar VCF 183 MB,
   ClinVar `variant_summary` 420 MB. The build's own outputs are ~60 MB with the default
   `BUILD_DB3=0`, or ~0.5 GB with it on.
 - **Time.** `make all` takes ~4 min once the data is present. The download dominates a cold run.
-  `BUILD_DB3=1` adds roughly 40 min — that tabix scan over the 27 GB VCF is the long part.
+  `BUILD_DB3=1` adds roughly 40 min - that tabix scan over the 27 GB VCF is the long part.
 - **OS.** Linux/macOS natively; Windows via Docker.
 
 Raw inputs are too large for git, so they are fetched, version-pinned and checksum-verified by
@@ -125,7 +119,7 @@ Raw inputs are too large for git, so they are fetched, version-pinned and checks
 [`data/manifest.tsv`](data/manifest.tsv). Run `bash scripts/download_data.sh --list` to see the
 individual dataset flags.
 
-## Configuration — open decisions are parameters
+## Configuration - open decisions are parameters
 
 No decision is hard-coded. [`config.env`](config.env) is the single source of truth, read by both
 the Makefile and the figure scripts, so a value cannot drift between the pipeline and the plots.
@@ -141,11 +135,11 @@ make all ANCHOR=intron_first TRANSCRIPT_SETS=comprehensive
 |---|---|---|
 | `ANCHOR` | `exon_terminal` | splice-site base: exon terminal (`c.5714+5`→5) vs first intronic (→4) |
 | `TRANSCRIPT_SETS` | `mane_select` | DB#2 version(s); add `comprehensive` for the sensitivity build |
-| `STRAND_METHOD` | `mane_membership` | sense strand → `is_ga`: MANE transcript membership + ClinVar tiebreak (§9), or `gene_name` (the older method) |
-| `GA_STRAND` | `transcript` | sense-strand G>A (+gene: genomic G>A, −gene: genomic C>T); or `genomic` |
+| `STRAND_METHOD` | `mane_membership` | sense strand → `is_ga`: MANE transcript membership with a ClinVar tiebreak, or `gene_name` (the older method) |
+| `GA_STRAND` | `transcript` | sense-strand G>A (+gene: genomic G>A, -gene: genomic C>T); or `genomic` |
 | `CLINVAR_SIG` | `Pathogenic,Likely_pathogenic` | CLNSIG tokens to keep (exact-token; excludes Conflicting/VUS) |
 | `SPLICEAI_DELTA_STRONG` | `0.8` | the strong SpliceAI delta cutoff used by the figures and classes |
-| `SPLICEAI_CUTOFFS` | `0.2 … 0.9` | delta thresholds precomputed as `dist_spliceai_<c>` columns |
+| `SPLICEAI_CUTOFFS` | `0.2 ... 0.9` | delta thresholds precomputed as `dist_spliceai_<c>` columns |
 | `SPLICEAI_WINDOW` | `10000` | bp around each variant to tabix-query the SpliceAI VCF |
 | `WITHIN_NT` | `30` | headline "within N nt of a junction" threshold |
 | `BUILD_DB3` | `0` | build DB#3 at all. Off by default: it feeds only the `dist_spliceai_*` columns, which no reported result reads, and it is the most expensive step |
@@ -187,7 +181,7 @@ download_data ──┼─ ClinVar VCF ─► clinvar_variants.py ────�
 **DB3 = the SpliceAI sites past the delta cutoff**, and "distance to the nearest DB3 site" is what
 the `dist_spliceai_*` columns would hold. It is off by default (see the scope note above); the
 SpliceAI values the analysis actually reads come from the per-variant delta lookup, which runs
-regardless. (An earlier ESE-motif approach — RESCUE-ESE / ESEfinder — was considered but dropped;
+regardless. (An earlier ESE-motif approach - RESCUE-ESE / ESEfinder - was considered but dropped;
 SpliceAI is used instead.)
 
 The expensive, strand-independent DB2/DB3 are reused when already present, so re-running after
@@ -200,13 +194,13 @@ All public, pinned, and gate-free.
 | # | Concept | Source | Pinned |
 |---|---|---|---|
 | **DB#1** | ClinVar variants | NCBI ClinVar | `clinvar_20260715` (dated, not rolling) |
-| **DB#2** | splice sites — where splicing **occurs** | GENCODE (our extractor) | `release_50`; MANE (comprehensive optional) |
-| **DB#3** | positions that **affect** splicing — *off by default* | Ensembl MANE SpliceAI (delta ≥ cutoff) | `spliceai...ensembl_mane_v1.4` |
+| **DB#2** | splice sites - where splicing **occurs** | GENCODE (our extractor) | `release_50`; MANE (comprehensive optional) |
+| **DB#3** | positions that **affect** splicing - *off by default* | Ensembl MANE SpliceAI (delta ≥ cutoff) | `spliceai...ensembl_mane_v1.4` |
 
 The SpliceAI VCF is downloaded either way: with `BUILD_DB3=0` it is still read for each variant's
 own delta, which is what the reported results use.
 
-**No BaseSpace, no gated data:** SpliceAI comes from the public Ensembl FTP (MANE Select SNVs —
+**No BaseSpace, no gated data:** SpliceAI comes from the public Ensembl FTP (MANE Select SNVs -
 fine, since G>A is a SNV). Full provenance, URLs, checksum sources and known limitations are in
 [`data/manifest.tsv`](data/manifest.tsv).
 
@@ -222,9 +216,12 @@ scripts/extract_splice_sites.py   DB#2  (MANE/comprehensive; anchor param)
 scripts/clinvar_variants.py       DB#1  (G>A flagged, all substitutions kept)
 scripts/spliceai_sites.py         DB#3  (affect-splicing positions; Ensembl SpliceAI delta)
 scripts/compute_distances.py      final distance table (bedtools closest)
+scripts/_config.py                config.env reader + the splice-class definitions
+scripts/genome_utils.py           shared chromosome-name normalisation
 scripts/fig_breakdown.py          Figure 1B
 scripts/fig_distance_percent.py   Figure 1C/D
 scripts/results_summary.py        results/results_summary.csv
+scripts/methods_counts.py         results/methods_counts.tsv (funnel-count provenance)
 data/manifest.tsv                 provenance lockfile (tracked)
 data/raw/  data/processed/        data blobs (gitignored, regenerable)
 results/                          deliverables: figures + summary (tracked)
@@ -250,6 +247,6 @@ Key decisions, in short (each one a config flip):
 ## Licensing
 
 The input datasets carry their own terms, recorded per-dataset in
-[`data/manifest.tsv`](data/manifest.tsv): GENCODE — open (EMBL-EBI); ClinVar — public domain (NCBI);
-SpliceAI scores — academic / not-for-profit use (Illumina). Check them before redistributing any
+[`data/manifest.tsv`](data/manifest.tsv): GENCODE - open (EMBL-EBI); ClinVar - public domain (NCBI);
+SpliceAI scores - academic / not-for-profit use (Illumina). Check them before redistributing any
 derived data.

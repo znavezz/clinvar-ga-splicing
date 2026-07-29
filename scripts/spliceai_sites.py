@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-spliceai_sites.py — DB#3: SpliceAI delta VCF -> "positions that AFFECT splicing" BED.
+spliceai_sites.py - DB#3: SpliceAI delta VCF -> "positions that AFFECT splicing" BED.
 
 For each SNV, max delta = max(DS_AG, DS_AL, DS_DG, DS_DL). We keep positions whose max
 delta >= --min-delta (default 0.2 = the lowest analysis cutoff), and write the raw max
@@ -193,7 +193,7 @@ def run(args):
     """Build DB#3: the SpliceAI positions whose delta clears the floor, as a sorted BED.
 
     Never full-parses the source. See the comment below for why and how."""
-    # The SpliceAI VCF is ~27 GB, so we NEVER full-parse it — we tabix-query only windows around the
+    # The SpliceAI VCF is ~27 GB, so we NEVER full-parse it - we tabix-query only windows around the
     # ClinVar variants. Temp files live in an auto-cleaned TemporaryDirectory (removed on success OR
     # exception); the merged regions file ends in .bed so tabix -R uses the 0-based BED parser.
     n = 0

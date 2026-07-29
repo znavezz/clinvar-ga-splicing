@@ -32,16 +32,16 @@ as **one command** (`make reproduce`).
 ```bash
 git clone git@github.com:znavezz/clinvar-ga-splicing.git        # SSH (needs a GitHub key)
 git clone https://github.com/znavezz/clinvar-ga-splicing.git    # HTTPS
-cd Splicing
+cd clinvar-ga-splicing
 ```
 
 The pipeline is fully determined by the checkout plus [`data/manifest.tsv`](data/manifest.tsv),
 which pins every input.
 
 **Without git.** Download
-<https://github.com/znavezz/clinvar-ga-splicing/archive/refs/heads/main.zip> and unzip it; the repo carries no
-git-dependent build steps. Note that the ZIP records no commit SHA, so prefer `git clone` if you
-need to state exactly which version produced a result.
+<https://github.com/znavezz/clinvar-ga-splicing/archive/refs/heads/main.zip> and unzip it; the repo carries
+no git-dependent build steps. That ZIP always tracks the latest commit on `main`, so to name an
+exact version, use a tagged release rather than the `main` archive.
 
 The repository holds code, configuration and the paper's deliverables only - the raw data (~28 GB)
 is fetched by `make download`, not stored in git.

@@ -210,6 +210,7 @@ fine, since G>A is a SNV). Full provenance, URLs, checksum sources and known lim
 Makefile                          the pipeline (make reproduce / make all)
 config.env                        single source of truth for every analysis parameter
 environment.yml                   pinned conda toolchain
+LICENSE                           MIT (the code only; dataset terms are separate)
 Dockerfile                        same toolchain, any OS
 scripts/download_data.sh          pinned, checksum-verified downloader
 scripts/extract_splice_sites.py   DB#2  (MANE/comprehensive; anchor param)
@@ -246,7 +247,9 @@ Key decisions, in short (each one a config flip):
 
 ## Licensing
 
-The input datasets carry their own terms, recorded per-dataset in
+The code in this repository is released under the MIT licence ([`LICENSE`](LICENSE)).
+
+The input datasets are separate and carry their own terms, recorded per-dataset in
 [`data/manifest.tsv`](data/manifest.tsv): GENCODE - open (EMBL-EBI); ClinVar - public domain (NCBI);
 SpliceAI scores - academic / not-for-profit use (Illumina). Check them before redistributing any
 derived data.

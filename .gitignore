@@ -32,3 +32,6 @@ venv/
 .DS_Store
 *.swp
 
+
+# graphify knowledge-graph output (regenerate: graphify extract . --code-only)
+graphify-out/
